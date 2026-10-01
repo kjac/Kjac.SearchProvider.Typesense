@@ -1,12 +1,12 @@
 ﻿using Kjac.SearchProvider.Typesense.Services;
 using Typesense;
+using Umbraco.Cms.Core.Extensions;
 using Umbraco.Cms.Core.Models;
-using Umbraco.Cms.Search.Core.Extensions;
-using Umbraco.Cms.Search.Core.Models.Indexing;
-using Umbraco.Cms.Search.Core.Models.Searching;
-using Umbraco.Cms.Search.Core.Models.Searching.Faceting;
-using Umbraco.Cms.Search.Core.Models.Searching.Filtering;
-using Umbraco.Cms.Search.Core.Models.Searching.Sorting;
+using Umbraco.Cms.Core.Search.Indexing;
+using Umbraco.Cms.Core.Search.Querying;
+using Umbraco.Cms.Core.Search.Querying.Faceting;
+using Umbraco.Cms.Core.Search.Querying.Filtering;
+using Umbraco.Cms.Core.Search.Querying.Sorting;
 
 namespace Kjac.SearchProvider.Typesense.Tests;
 
@@ -29,7 +29,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
         SearchResult result = await SearchAsync(
             filters: [
                 new KeywordFilter(
-                    Umbraco.Cms.Search.Core.Constants.FieldNames.PathIds,
+                    Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
                     [ids.First().Value.AsKeyword()],
                     false
                 )
@@ -50,7 +50,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
         result = await SearchAsync(
             filters: [
                 new KeywordFilter(
-                    Umbraco.Cms.Search.Core.Constants.FieldNames.PathIds,
+                    Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
                     [ids.First().Value.AsKeyword()],
                     false
                 )
@@ -73,7 +73,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
             SearchResult result = await SearchAsync(
                 filters: [
                     new KeywordFilter(
-                        Umbraco.Cms.Search.Core.Constants.FieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
                         [ids[$"{i}:root"].AsKeyword()],
                         false
                     )
@@ -100,7 +100,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
             SearchResult result = await SearchAsync(
                 filters: [
                     new KeywordFilter(
-                        Umbraco.Cms.Search.Core.Constants.FieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
                         [ids[$"{i}:root"].AsKeyword()],
                         false
                     )
@@ -133,7 +133,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
         Assert.Multiple(() =>
         {
             Assert.That(metadata.DocumentCount, Is.EqualTo(ids.Count));
-            Assert.That(metadata.HealthStatus, Is.EqualTo(Umbraco.Cms.Search.Core.Models.Indexing.HealthStatus.Healthy));
+            Assert.That(metadata.HealthStatus, Is.EqualTo(HealthStatus.Healthy));
         });
 
         await Indexer.ResetAsync(IndexAlias);
@@ -142,7 +142,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
         Assert.Multiple(() =>
         {
             Assert.That(metadata.DocumentCount, Is.Zero);
-            Assert.That(metadata.HealthStatus, Is.EqualTo(Umbraco.Cms.Search.Core.Models.Indexing.HealthStatus.Empty));
+            Assert.That(metadata.HealthStatus, Is.EqualTo(HealthStatus.Empty));
         });
     }
 
@@ -159,7 +159,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
             [new Variation(Culture: "en-US", Segment: null)],
             [
                 new IndexField(
-                    Umbraco.Cms.Search.Core.Constants.FieldNames.PathIds,
+                    Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
                     new IndexValue { Keywords = [id.AsKeyword()] },
                     Culture: null,
                     Segment: null
@@ -172,7 +172,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
             culture: "en-US",
             filters: [
                 new KeywordFilter(
-                    Umbraco.Cms.Search.Core.Constants.FieldNames.PathIds,
+                    Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
                     [id.AsKeyword()],
                     false
                 )
@@ -191,7 +191,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
             ],
             [
                 new IndexField(
-                    Umbraco.Cms.Search.Core.Constants.FieldNames.PathIds,
+                    Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
                     new IndexValue { Keywords = [id.AsKeyword()] },
                     Culture: null,
                     Segment: null
@@ -206,7 +206,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
                 culture: culture,
                 filters: [
                     new KeywordFilter(
-                        Umbraco.Cms.Search.Core.Constants.FieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
                         [id.AsKeyword()],
                         false
                     )
@@ -235,7 +235,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
             ],
             [
                 new IndexField(
-                    Umbraco.Cms.Search.Core.Constants.FieldNames.PathIds,
+                    Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
                     new IndexValue { Keywords = [id.AsKeyword()] },
                     Culture: null,
                     Segment: null
@@ -250,7 +250,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
                 culture: culture,
                 filters: [
                     new KeywordFilter(
-                        Umbraco.Cms.Search.Core.Constants.FieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
                         [id.AsKeyword()],
                         false
                     )
@@ -267,7 +267,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
             [new Variation(Culture: "en-US", Segment: null)],
             [
                 new IndexField(
-                    Umbraco.Cms.Search.Core.Constants.FieldNames.PathIds,
+                    Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
                     new IndexValue { Keywords = [id.AsKeyword()] },
                     Culture: null,
                     Segment: null
@@ -282,7 +282,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
                 culture: culture,
                 filters: [
                     new KeywordFilter(
-                        Umbraco.Cms.Search.Core.Constants.FieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
                         [id.AsKeyword()],
                         false
                     )
@@ -314,7 +314,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
                 [new Variation(Culture: null, Segment: null)],
                 [
                     new IndexField(
-                        Umbraco.Cms.Search.Core.Constants.FieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
                         new IndexValue { Keywords = [rootId.AsKeyword()] },
                         Culture: null,
                         Segment: null
@@ -330,7 +330,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
                 [new Variation(Culture: null, Segment: null)],
                 [
                     new IndexField(
-                        Umbraco.Cms.Search.Core.Constants.FieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
                         new IndexValue { Keywords = [rootId.AsKeyword(), childId.AsKeyword()] },
                         Culture: null,
                         Segment: null
@@ -346,7 +346,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
                 [new Variation(Culture: null, Segment: null)],
                 [
                     new IndexField(
-                        Umbraco.Cms.Search.Core.Constants.FieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
                         new IndexValue { Keywords = [rootId.AsKeyword(), childId.AsKeyword(), grandchildId.AsKeyword()] },
                         Culture: null,
                         Segment: null
@@ -361,7 +361,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
             SearchResult result = await SearchAsync(
                 filters: [
                     new KeywordFilter(
-                        Umbraco.Cms.Search.Core.Constants.FieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
                         [ids[$"{i}:root"].AsKeyword()],
                         false
                     )

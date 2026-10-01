@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Typesense;
 using Umbraco.Cms.Core.Sync;
-using CoreConstants = Umbraco.Cms.Search.Core.Constants;
+using CoreConstants = Umbraco.Cms.Core.Constants;
 
 namespace Kjac.SearchProvider.Typesense.Services;
 
@@ -86,7 +86,7 @@ internal sealed class TypesenseIndexManager : TypesenseIndexManagingServiceBase,
                     [
                         // workaround for https://github.com/typesense/typesense/issues/2434
                         new(
-                            FieldName(CoreConstants.FieldNames.PathIds, IndexConstants.FieldTypePostfix.Keywords),
+                            FieldName(CoreConstants.IndexFieldNames.PathIds, IndexConstants.FieldTypePostfix.Keywords),
                             FieldType.StringArray
                         ) { Facet = true, Store = true},
                         // system fields from Typesense

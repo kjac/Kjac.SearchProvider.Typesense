@@ -3,7 +3,7 @@ using Kjac.SearchProvider.Typesense.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Typesense.Setup;
-using Umbraco.Cms.Search.Core.Services;
+using Umbraco.Cms.Core.Search;
 
 namespace Kjac.SearchProvider.Typesense.DependencyInjection;
 

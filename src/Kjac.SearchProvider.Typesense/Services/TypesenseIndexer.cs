@@ -3,11 +3,11 @@ using Kjac.SearchProvider.Typesense.Constants;
 using Kjac.SearchProvider.Typesense.Extensions;
 using Microsoft.Extensions.Logging;
 using Typesense;
+using Umbraco.Cms.Core.Extensions;
 using Umbraco.Cms.Core.Models;
+using Umbraco.Cms.Core.Search.Indexing;
 using Umbraco.Cms.Core.Sync;
-using Umbraco.Cms.Search.Core.Extensions;
-using Umbraco.Cms.Search.Core.Models.Indexing;
-using CoreConstants = Umbraco.Cms.Search.Core.Constants;
+using CoreConstants = Umbraco.Cms.Core.Constants;
 
 namespace Kjac.SearchProvider.Typesense.Services;
 
@@ -368,7 +368,7 @@ internal sealed class TypesenseIndexer : TypesenseIndexManagingServiceBase, ITyp
 
         await _typesenseClient.DeleteDocuments(
             _indexAliasResolver.Resolve(indexAlias),
-            $"{FieldName(CoreConstants.FieldNames.PathIds, IndexConstants.FieldTypePostfix.Keywords)}:[{string.Join(",", ids.Select(id => $"`{id.AsKeyword()}`"))}]"
+            $"{FieldName(CoreConstants.IndexFieldNames.PathIds, IndexConstants.FieldTypePostfix.Keywords)}:[{string.Join(",", ids.Select(id => $"`{id.AsKeyword()}`"))}]"
         );
     }
 

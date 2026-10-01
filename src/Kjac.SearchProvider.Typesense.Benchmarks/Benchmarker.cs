@@ -1,10 +1,10 @@
 ﻿using Bogus;
 using Kjac.SearchProvider.Typesense.Services;
+using Umbraco.Cms.Core.Extensions;
 using Umbraco.Cms.Core.Models;
-using Umbraco.Cms.Search.Core.Extensions;
-using Umbraco.Cms.Search.Core.Models.Indexing;
-using Umbraco.Cms.Search.Core.Models.Searching.Faceting;
-using Umbraco.Cms.Search.Core.Models.Searching.Filtering;
+using Umbraco.Cms.Core.Search.Indexing;
+using Umbraco.Cms.Core.Search.Querying.Faceting;
+using Umbraco.Cms.Core.Search.Querying.Filtering;
 
 public class Benchmarker
 {
@@ -185,7 +185,7 @@ public class Benchmarker
                 [new Variation(Culture: culture, Segment: null)],
                 [
                     new IndexField(
-                        Umbraco.Cms.Search.Core.Constants.FieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
                         new IndexValue { Keywords = [id.AsKeyword()] },
                         Culture: null,
                         Segment: null

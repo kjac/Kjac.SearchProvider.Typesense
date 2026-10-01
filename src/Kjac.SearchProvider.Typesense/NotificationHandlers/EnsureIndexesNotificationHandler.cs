@@ -2,10 +2,9 @@
 using Microsoft.Extensions.Options;
 using Umbraco.Cms.Core.Events;
 using Umbraco.Cms.Core.Notifications;
-using Umbraco.Cms.Search.Core.Services;
 using Kjac.SearchProvider.Typesense.Services;
-using Umbraco.Cms.Search.Core.Models.Configuration;
-using IndexOptions = Umbraco.Cms.Search.Core.Configuration.IndexOptions;
+using Umbraco.Cms.Core.Search;
+using Umbraco.Cms.Core.Search.Configuration;
 
 namespace Kjac.SearchProvider.Typesense.NotificationHandlers;
 

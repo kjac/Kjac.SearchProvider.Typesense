@@ -2,9 +2,9 @@
 
 using Kjac.SearchProvider.Typesense.DependencyInjection;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.DependencyInjection;
 using Umbraco.Cms.Core.Sync;
 
 var applicationBuilder = Host.CreateApplicationBuilder();
