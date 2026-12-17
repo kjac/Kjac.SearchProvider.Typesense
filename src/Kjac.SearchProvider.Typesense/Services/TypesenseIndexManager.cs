@@ -29,7 +29,7 @@ internal sealed class TypesenseIndexManager : TypesenseIndexManagingServiceBase,
         _logger = logger;
     }
 
-    public async Task EnsureAsync(string indexAlias)
+    public async Task EnsureAsync(string indexAlias, CancellationToken cancellationToken)
     {
         if (ShouldNotManipulateIndexes())
         {
@@ -37,10 +37,10 @@ internal sealed class TypesenseIndexManager : TypesenseIndexManagingServiceBase,
         }
 
         indexAlias = _indexAliasResolver.Resolve(indexAlias);
-        await EnsureResolvedIndexAliasAsync(indexAlias);
+        await EnsureResolvedIndexAliasAsync(indexAlias, cancellationToken);
     }
 
-    public async Task ResetAsync(string indexAlias)
+    public async Task ResetAsync(string indexAlias, CancellationToken cancellationToken)
     {
         if (ShouldNotManipulateIndexes())
         {
@@ -63,14 +63,14 @@ internal sealed class TypesenseIndexManager : TypesenseIndexManagingServiceBase,
             return;
         }
 
-        await EnsureResolvedIndexAliasAsync(indexAlias);
+        await EnsureResolvedIndexAliasAsync(indexAlias, cancellationToken);
     }
 
-    private async Task EnsureResolvedIndexAliasAsync(string indexAlias)
+    private async Task EnsureResolvedIndexAliasAsync(string indexAlias, CancellationToken cancellationToken)
     {
         try
         {
-            await _typesenseClient.RetrieveCollection(indexAlias);
+            await _typesenseClient.RetrieveCollection(indexAlias, cancellationToken);
             return;
         }
         catch (TypesenseApiNotFoundException)
@@ -86,7 +86,7 @@ internal sealed class TypesenseIndexManager : TypesenseIndexManagingServiceBase,
                     [
                         // workaround for https://github.com/typesense/typesense/issues/2434
                         new(
-                            FieldName(CoreConstants.IndexFieldNames.PathIds, IndexConstants.FieldTypePostfix.Keywords),
+                            FieldName(CoreConstants.Search.FieldNames.PathIds, IndexConstants.FieldTypePostfix.Keywords),
                             FieldType.StringArray
                         ) { Facet = true, Store = true},
                         // system fields from Typesense

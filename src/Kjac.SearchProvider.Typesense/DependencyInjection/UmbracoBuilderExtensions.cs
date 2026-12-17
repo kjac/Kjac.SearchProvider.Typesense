@@ -21,23 +21,23 @@ public static class UmbracoBuilderExtensions
             {
                 // register Typesense indexes for draft and published content
                 options.RegisterTypesenseContentIndex<IDraftContentChangeStrategy>(
-                    CoreConstants.IndexAliases.DraftContent,
+                    CoreConstants.Search.IndexAliases.DraftContent,
                     UmbracoObjectTypes.Document
                 );
                 options.RegisterTypesenseContentIndex<IPublishedContentChangeStrategy>(
-                    CoreConstants.IndexAliases.PublishedContent,
+                    CoreConstants.Search.IndexAliases.PublishedContent,
                     UmbracoObjectTypes.Document
                 );
 
                 // register Typesense index for media
                 options.RegisterTypesenseContentIndex<IDraftContentChangeStrategy>(
-                    CoreConstants.IndexAliases.DraftMedia,
+                    CoreConstants.Search.IndexAliases.DraftMedia,
                     UmbracoObjectTypes.Media
                 );
 
                 // register Typesense index for members
                 options.RegisterTypesenseContentIndex<IDraftContentChangeStrategy>(
-                    CoreConstants.IndexAliases.DraftMembers,
+                    CoreConstants.Search.IndexAliases.DraftMembers,
                     UmbracoObjectTypes.Member
                 );
             }

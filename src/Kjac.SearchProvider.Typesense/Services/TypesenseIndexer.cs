@@ -38,7 +38,8 @@ internal sealed class TypesenseIndexer : TypesenseIndexManagingServiceBase, ITyp
         UmbracoObjectTypes objectType,
         IEnumerable<Variation> variations,
         IEnumerable<IndexField> fields,
-        ContentProtection? protection)
+        ContentProtection? protection,
+        CancellationToken cancellationToken)
     {
         if (ShouldNotManipulateIndexes())
         {
@@ -359,7 +360,7 @@ internal sealed class TypesenseIndexer : TypesenseIndexManagingServiceBase, ITyp
         }
     }
 
-    public async Task DeleteAsync(string indexAlias, IEnumerable<Guid> ids)
+    public async Task DeleteAsync(string indexAlias, IEnumerable<Guid> ids, CancellationToken cancellationToken)
     {
         if (ShouldNotManipulateIndexes())
         {
@@ -368,18 +369,18 @@ internal sealed class TypesenseIndexer : TypesenseIndexManagingServiceBase, ITyp
 
         await _typesenseClient.DeleteDocuments(
             _indexAliasResolver.Resolve(indexAlias),
-            $"{FieldName(CoreConstants.IndexFieldNames.PathIds, IndexConstants.FieldTypePostfix.Keywords)}:[{string.Join(",", ids.Select(id => $"`{id.AsKeyword()}`"))}]"
+            $"{FieldName(CoreConstants.Search.FieldNames.PathIds, IndexConstants.FieldTypePostfix.Keywords)}:[{string.Join(",", ids.Select(id => $"`{id.AsKeyword()}`"))}]"
         );
     }
 
-    public async Task ResetAsync(string indexAlias)
-        => await _indexManager.ResetAsync(indexAlias);
+    public async Task ResetAsync(string indexAlias, CancellationToken cancellationToken)
+        => await _indexManager.ResetAsync(indexAlias, cancellationToken);
 
-    public async Task<IndexMetadata> GetMetadataAsync(string indexAlias)
+    public async Task<IndexMetadata> GetMetadataAsync(string indexAlias, CancellationToken cancellationToken)
     {
         try
         {
-            CollectionResponse collectionResponse = await _typesenseClient.RetrieveCollection(_indexAliasResolver.Resolve(indexAlias));
+            CollectionResponse collectionResponse = await _typesenseClient.RetrieveCollection(_indexAliasResolver.Resolve(indexAlias), cancellationToken);
             return new IndexMetadata(
                 collectionResponse.NumberOfDocuments,
                 collectionResponse.NumberOfDocuments == 0

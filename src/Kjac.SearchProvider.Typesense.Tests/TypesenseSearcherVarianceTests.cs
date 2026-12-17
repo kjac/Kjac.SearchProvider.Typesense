@@ -44,7 +44,7 @@ public partial class TypesenseSearcherVarianceTests : TypesenseTestBase
                 ],
                 [
                     new IndexField(
-                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.Search.FieldNames.PathIds,
                         new IndexValue { Keywords = [id.AsKeyword()], },
                         Culture: null,
                         Segment: null
@@ -169,7 +169,8 @@ public partial class TypesenseSearcherVarianceTests : TypesenseTestBase
                         Segment: "seg2"
                     ),
                 ],
-                null
+                null,
+                TestContext.CurrentContext.CancellationToken
             );
 
             id = Guid.NewGuid();
@@ -184,7 +185,7 @@ public partial class TypesenseSearcherVarianceTests : TypesenseTestBase
                 ],
                 [
                     new IndexField(
-                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.Search.FieldNames.PathIds,
                         new IndexValue { Keywords = [id.AsKeyword()], },
                         Culture: null,
                         Segment: null
@@ -199,7 +200,8 @@ public partial class TypesenseSearcherVarianceTests : TypesenseTestBase
                         Segment: null
                     ),
                 ],
-                null
+                null,
+                TestContext.CurrentContext.CancellationToken
             );
         }
     }
@@ -240,7 +242,7 @@ public partial class TypesenseSearcherVarianceTests : TypesenseTestBase
     {
         await DeleteIndex(IndexAlias);
 
-        await GetRequiredService<ITypesenseIndexManager>().EnsureAsync(IndexAlias);
+        await GetRequiredService<ITypesenseIndexManager>().EnsureAsync(IndexAlias, TestContext.CurrentContext.CancellationToken);
     }
 
     private DateTimeOffset StartDate()

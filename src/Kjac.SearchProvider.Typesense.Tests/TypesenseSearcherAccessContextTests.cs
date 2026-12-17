@@ -32,7 +32,7 @@ public class TypesenseSearcherAccessContextTests : TypesenseTestBase
                 [new Variation(Culture: null, Segment: null)],
                 [
                     new IndexField(
-                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.Search.FieldNames.PathIds,
                         new IndexValue { Keywords = [id.AsKeyword()], },
                         Culture: null,
                         Segment: null
@@ -48,7 +48,8 @@ public class TypesenseSearcherAccessContextTests : TypesenseTestBase
                     ? null
                     : i > 50
                         ? new ContentProtection([_groupId])
-                        : new ContentProtection([_principalId])
+                        : new ContentProtection([_principalId]),
+                TestContext.CurrentContext.CancellationToken
             );
         }
     }
@@ -119,6 +120,6 @@ public class TypesenseSearcherAccessContextTests : TypesenseTestBase
     {
         await DeleteIndex(IndexAlias);
 
-        await GetRequiredService<ITypesenseIndexManager>().EnsureAsync(IndexAlias);
+        await GetRequiredService<ITypesenseIndexManager>().EnsureAsync(IndexAlias, TestContext.CurrentContext.CancellationToken);
     }
 }

@@ -23,13 +23,13 @@ public class TypesenseIndexerTests : TypesenseTestBase
     [Test]
     public async Task CanCreateAndResetIndex()
     {
-        await IndexManager.EnsureAsync(IndexAlias);
+        await IndexManager.EnsureAsync(IndexAlias, TestContext.CurrentContext.CancellationToken);
         Dictionary<string, Guid> ids = await CreateIndexStructure();
 
         SearchResult result = await SearchAsync(
             filters: [
                 new KeywordFilter(
-                    Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
+                    Umbraco.Cms.Core.Constants.Search.FieldNames.PathIds,
                     [ids.First().Value.AsKeyword()],
                     false
                 )
@@ -42,7 +42,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
         CollectionResponse collectionResponse = await client.RetrieveCollection(IndexAlias);
         Assert.That(collectionResponse.Name, Is.EqualTo(IndexAlias));
 
-        await Indexer.ResetAsync(IndexAlias);
+        await Indexer.ResetAsync(IndexAlias, TestContext.CurrentContext.CancellationToken);
 
         collectionResponse = await client.RetrieveCollection(IndexAlias);
         Assert.That(collectionResponse.Name, Is.EqualTo(IndexAlias));
@@ -50,7 +50,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
         result = await SearchAsync(
             filters: [
                 new KeywordFilter(
-                    Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
+                    Umbraco.Cms.Core.Constants.Search.FieldNames.PathIds,
                     [ids.First().Value.AsKeyword()],
                     false
                 )
@@ -62,18 +62,18 @@ public class TypesenseIndexerTests : TypesenseTestBase
     [Test]
     public async Task CanDeleteRootDocuments()
     {
-        await IndexManager.EnsureAsync(IndexAlias);
+        await IndexManager.EnsureAsync(IndexAlias, TestContext.CurrentContext.CancellationToken);
 
         Dictionary<string, Guid> ids = await CreateIndexStructure();
 
-        await Indexer.DeleteAsync(IndexAlias, [ids["0:root"], ids["2:root"]]);
+        await Indexer.DeleteAsync(IndexAlias, [ids["0:root"], ids["2:root"]], TestContext.CurrentContext.CancellationToken);
 
         for (var i = 0; i < 3; i++)
         {
             SearchResult result = await SearchAsync(
                 filters: [
                     new KeywordFilter(
-                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.Search.FieldNames.PathIds,
                         [ids[$"{i}:root"].AsKeyword()],
                         false
                     )
@@ -83,24 +83,24 @@ public class TypesenseIndexerTests : TypesenseTestBase
             Assert.That(result.Total, Is.EqualTo(i == 1 ? 3 : 0));
         }
 
-        await Indexer.ResetAsync(IndexAlias);
+        await Indexer.ResetAsync(IndexAlias, TestContext.CurrentContext.CancellationToken);
     }
 
     [Test]
     public async Task CanDeleteDescendantDocuments()
     {
-        await IndexManager.EnsureAsync(IndexAlias);
+        await IndexManager.EnsureAsync(IndexAlias, TestContext.CurrentContext.CancellationToken);
 
         Dictionary<string, Guid> ids = await CreateIndexStructure();
 
-        await Indexer.DeleteAsync(IndexAlias, [ids["1:child"], ids["2:grandchild"]]);
+        await Indexer.DeleteAsync(IndexAlias, [ids["1:child"], ids["2:grandchild"]], TestContext.CurrentContext.CancellationToken);
 
         for (var i = 0; i < 3; i++)
         {
             SearchResult result = await SearchAsync(
                 filters: [
                     new KeywordFilter(
-                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.Search.FieldNames.PathIds,
                         [ids[$"{i}:root"].AsKeyword()],
                         false
                     )
@@ -120,25 +120,25 @@ public class TypesenseIndexerTests : TypesenseTestBase
             );
         }
 
-        await Indexer.ResetAsync(IndexAlias);
+        await Indexer.ResetAsync(IndexAlias, TestContext.CurrentContext.CancellationToken);
     }
 
     [Test]
     public async Task CanGetIndexMetadata()
     {
-        await IndexManager.EnsureAsync(IndexAlias);
+        await IndexManager.EnsureAsync(IndexAlias, TestContext.CurrentContext.CancellationToken);
         Dictionary<string, Guid> ids = await CreateIndexStructure();
 
-        IndexMetadata metadata = await Indexer.GetMetadataAsync(IndexAlias);
+        IndexMetadata metadata = await Indexer.GetMetadataAsync(IndexAlias, TestContext.CurrentContext.CancellationToken);
         Assert.Multiple(() =>
         {
             Assert.That(metadata.DocumentCount, Is.EqualTo(ids.Count));
             Assert.That(metadata.HealthStatus, Is.EqualTo(HealthStatus.Healthy));
         });
 
-        await Indexer.ResetAsync(IndexAlias);
+        await Indexer.ResetAsync(IndexAlias, TestContext.CurrentContext.CancellationToken);
 
-        metadata = await Indexer.GetMetadataAsync(IndexAlias);
+        metadata = await Indexer.GetMetadataAsync(IndexAlias, TestContext.CurrentContext.CancellationToken);
         Assert.Multiple(() =>
         {
             Assert.That(metadata.DocumentCount, Is.Zero);
@@ -149,7 +149,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
     [Test]
     public async Task CanAddVariant()
     {
-        await IndexManager.EnsureAsync(IndexAlias);
+        await IndexManager.EnsureAsync(IndexAlias, TestContext.CurrentContext.CancellationToken);
 
         var id = Guid.NewGuid();
         await Indexer.AddOrUpdateAsync(
@@ -159,20 +159,21 @@ public class TypesenseIndexerTests : TypesenseTestBase
             [new Variation(Culture: "en-US", Segment: null)],
             [
                 new IndexField(
-                    Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
+                    Umbraco.Cms.Core.Constants.Search.FieldNames.PathIds,
                     new IndexValue { Keywords = [id.AsKeyword()] },
                     Culture: null,
                     Segment: null
                 )
             ],
-            null
+            null,
+            TestContext.CurrentContext.CancellationToken
         );
 
         SearchResult result = await SearchAsync(
             culture: "en-US",
             filters: [
                 new KeywordFilter(
-                    Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
+                    Umbraco.Cms.Core.Constants.Search.FieldNames.PathIds,
                     [id.AsKeyword()],
                     false
                 )
@@ -191,13 +192,14 @@ public class TypesenseIndexerTests : TypesenseTestBase
             ],
             [
                 new IndexField(
-                    Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
+                    Umbraco.Cms.Core.Constants.Search.FieldNames.PathIds,
                     new IndexValue { Keywords = [id.AsKeyword()] },
                     Culture: null,
                     Segment: null
                 )
             ],
-            null
+            null,
+            TestContext.CurrentContext.CancellationToken
         );
 
         foreach (var culture in new [] { "en-US", "da-DK" })
@@ -206,7 +208,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
                 culture: culture,
                 filters: [
                     new KeywordFilter(
-                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.Search.FieldNames.PathIds,
                         [id.AsKeyword()],
                         false
                     )
@@ -216,13 +218,13 @@ public class TypesenseIndexerTests : TypesenseTestBase
             Assert.That(result.Total, Is.EqualTo(1));
         }
 
-        await Indexer.ResetAsync(IndexAlias);
+        await Indexer.ResetAsync(IndexAlias, TestContext.CurrentContext.CancellationToken);
     }
 
     [Test]
     public async Task CanRemoveVariant()
     {
-        await IndexManager.EnsureAsync(IndexAlias);
+        await IndexManager.EnsureAsync(IndexAlias, TestContext.CurrentContext.CancellationToken);
 
         var id = Guid.NewGuid();
         await Indexer.AddOrUpdateAsync(
@@ -235,13 +237,14 @@ public class TypesenseIndexerTests : TypesenseTestBase
             ],
             [
                 new IndexField(
-                    Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
+                    Umbraco.Cms.Core.Constants.Search.FieldNames.PathIds,
                     new IndexValue { Keywords = [id.AsKeyword()] },
                     Culture: null,
                     Segment: null
                 )
             ],
-            null
+            null,
+            TestContext.CurrentContext.CancellationToken
         );
 
         foreach (var culture in new [] { "en-US", "da-DK" })
@@ -250,7 +253,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
                 culture: culture,
                 filters: [
                     new KeywordFilter(
-                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.Search.FieldNames.PathIds,
                         [id.AsKeyword()],
                         false
                     )
@@ -267,13 +270,14 @@ public class TypesenseIndexerTests : TypesenseTestBase
             [new Variation(Culture: "en-US", Segment: null)],
             [
                 new IndexField(
-                    Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
+                    Umbraco.Cms.Core.Constants.Search.FieldNames.PathIds,
                     new IndexValue { Keywords = [id.AsKeyword()] },
                     Culture: null,
                     Segment: null
                 )
             ],
-            null
+            null,
+            TestContext.CurrentContext.CancellationToken
         );
 
         foreach (var culture in new [] { "en-US", "da-DK" })
@@ -282,7 +286,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
                 culture: culture,
                 filters: [
                     new KeywordFilter(
-                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.Search.FieldNames.PathIds,
                         [id.AsKeyword()],
                         false
                     )
@@ -292,7 +296,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
             Assert.That(result.Total, Is.EqualTo(culture == "da-DK" ? 0 : 1));
         }
 
-        await Indexer.ResetAsync(IndexAlias);
+        await Indexer.ResetAsync(IndexAlias, TestContext.CurrentContext.CancellationToken);
     }
 
     private async Task<Dictionary<string, Guid>> CreateIndexStructure()
@@ -314,13 +318,14 @@ public class TypesenseIndexerTests : TypesenseTestBase
                 [new Variation(Culture: null, Segment: null)],
                 [
                     new IndexField(
-                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.Search.FieldNames.PathIds,
                         new IndexValue { Keywords = [rootId.AsKeyword()] },
                         Culture: null,
                         Segment: null
                     )
                 ],
-                null
+                null,
+                TestContext.CurrentContext.CancellationToken
             );
 
             await Indexer.AddOrUpdateAsync(
@@ -330,13 +335,14 @@ public class TypesenseIndexerTests : TypesenseTestBase
                 [new Variation(Culture: null, Segment: null)],
                 [
                     new IndexField(
-                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.Search.FieldNames.PathIds,
                         new IndexValue { Keywords = [rootId.AsKeyword(), childId.AsKeyword()] },
                         Culture: null,
                         Segment: null
                     )
                 ],
-                null
+                null,
+                TestContext.CurrentContext.CancellationToken
             );
 
             await Indexer.AddOrUpdateAsync(
@@ -346,13 +352,14 @@ public class TypesenseIndexerTests : TypesenseTestBase
                 [new Variation(Culture: null, Segment: null)],
                 [
                     new IndexField(
-                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.Search.FieldNames.PathIds,
                         new IndexValue { Keywords = [rootId.AsKeyword(), childId.AsKeyword(), grandchildId.AsKeyword()] },
                         Culture: null,
                         Segment: null
                     )
                 ],
-                null
+                null,
+                TestContext.CurrentContext.CancellationToken
             );
         }
 
@@ -361,7 +368,7 @@ public class TypesenseIndexerTests : TypesenseTestBase
             SearchResult result = await SearchAsync(
                 filters: [
                     new KeywordFilter(
-                        Umbraco.Cms.Core.Constants.IndexFieldNames.PathIds,
+                        Umbraco.Cms.Core.Constants.Search.FieldNames.PathIds,
                         [ids[$"{i}:root"].AsKeyword()],
                         false
                     )

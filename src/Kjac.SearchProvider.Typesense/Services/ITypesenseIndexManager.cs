@@ -2,7 +2,7 @@ namespace Kjac.SearchProvider.Typesense.Services;
 
 internal interface ITypesenseIndexManager
 {
-    Task EnsureAsync(string indexAlias);
+    Task EnsureAsync(string indexAlias, CancellationToken cancellationToken);
 
-    Task ResetAsync(string indexAlias);
+    Task ResetAsync(string indexAlias, CancellationToken cancellationToken);
 }

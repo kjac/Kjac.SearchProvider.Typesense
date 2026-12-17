@@ -28,7 +28,7 @@ public class TypesenseCustomEnvironmentTest : TypesenseTestBase
     {
         ITypesenseClient client = GetRequiredService<ITypesenseClient>();
 
-        await IndexManager.EnsureAsync(IndexAlias);
+        await IndexManager.EnsureAsync(IndexAlias, TestContext.CurrentContext.CancellationToken);
 
         CollectionResponse collectionResponse = await client.RetrieveCollection(EnvironmentIndexAlias());
         Assert.That(collectionResponse.Name, Is.EqualTo(EnvironmentIndexAlias()));
@@ -39,7 +39,7 @@ public class TypesenseCustomEnvironmentTest : TypesenseTestBase
     {
         ITypesenseClient client = GetRequiredService<ITypesenseClient>();
 
-        await IndexManager.ResetAsync(IndexAlias);
+        await IndexManager.ResetAsync(IndexAlias, TestContext.CurrentContext.CancellationToken);
 
         CollectionResponse collectionResponse = await client.RetrieveCollection(EnvironmentIndexAlias());
         Assert.That(collectionResponse.Name, Is.EqualTo(EnvironmentIndexAlias()));

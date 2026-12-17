@@ -48,7 +48,8 @@ internal sealed class TypesenseSearcher : TypesenseServiceBase, ITypesenseSearch
         AccessContext? accessContext = null,
         int skip = 0,
         int take= 10,
-        int maxSuggestions = 0)
+        int maxSuggestions = 0,
+        CancellationToken cancellationToken = default)
     {
         if (query is null && filters is null && facets is null && sorters is null)
         {
@@ -310,7 +311,7 @@ internal sealed class TypesenseSearcher : TypesenseServiceBase, ITypesenseSearch
             }
 
             List<MultiSearchResult<SearchResultDocument>> searchResults =
-                await _typesenseClient.MultiSearch<SearchResultDocument>(multiSearchParameters);
+                await _typesenseClient.MultiSearch<SearchResultDocument>(multiSearchParameters, ctk: cancellationToken);
 
             MultiSearchResult<SearchResultDocument>? searchResultError =
                 searchResults.FirstOrDefault(r => r.ErrorCode.HasValue);
